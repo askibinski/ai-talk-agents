@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+
+# runtime state — recreated by start-all.sh
+/state/
+/vps/submissions.db
+/vps/submissions.db-wal
+/vps/submissions.db-shm
+
+# build artifacts
+.next/
+tsconfig.tsbuildinfo
+app/.next/
+
+# tool caches / IDE
+.playwright-mcp/
+.idea/
+.vscode/
+.DS_Store
+
+# claude code local — keep project-shared settings.json if added later
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+
+# env — .env.example is committed, .env is not
+.env
+
+# generated artifacts
+demo*.png
+*-qr.png
+*.qr.png
+
+# development screenshots (workboard polish, mobile-form previews, sprite iterations)
+form-*.png
+muppets-*.png
+workboard-*.png
+dashboard-*.png
+scout-*.png
+architect-*.png
+tier*.png
+log-modal-*.png
+
+# operator-only deploy runbook — host alias / paths / personal email, kept local
+DEPLOY.md

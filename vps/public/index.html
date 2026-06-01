@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b14" />
+  <title>Frankenstartup — submit je URL</title>
+  <link rel="stylesheet" href="https://unpkg.com/nes.css@2.2.1/css/nes.min.css" />
+  <style>
+    @font-face {
+      font-family: "Monogram";
+      src: url("/monogram.ttf") format("truetype");
+      font-display: swap;
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0b0b14;
+      color: #f7f7f7;
+      font-family: "Monogram", "Press Start 2P", system-ui, sans-serif;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    main {
+      max-width: 36rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    header { text-align: center; }
+    h1 {
+      font-size: clamp(2.25rem, 10vw, 4rem);
+      margin: 0 0 .5rem;
+      letter-spacing: .02em;
+      line-height: 1;
+      word-break: break-word;
+    }
+    .lead {
+      opacity: .85;
+      margin: 0 0 .5rem;
+      font-size: 1.25rem;
+    }
+    .nes-container { background: #15151f; color: #f7f7f7; padding: 1.5rem 1.25rem; }
+    .nes-container.with-title { padding-top: 2rem; }
+    .nes-container.with-title > .title { color: #f7f7f7; background: #15151f; font-size: 1.2rem; }
+    label[for="url"] {
+      display: block;
+      font-size: 1.3rem;
+      margin-bottom: .5rem;
+      letter-spacing: .05em;
+    }
+    .nes-input {
+      background: #0b0b14 !important;
+      color: #f7f7f7 !important;
+      font-size: 1.6rem !important;
+      padding: 1rem .9rem !important;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 3.4rem;
+    }
+    .nes-input:focus { outline: none; }
+    .actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .nes-btn {
+      font-size: 1.4rem !important;
+      padding: 1rem 1.4rem !important;
+      min-height: 3.4rem;
+      flex: 1 1 100%;
+      width: 100%;
+    }
+    #status {
+      flex: 0 0 auto;
+      font-size: 1.2rem;
+      opacity: .8;
+      min-width: 1.5em;
+      text-align: center;
+    }
+    .rules {
+      font-size: 1.05rem;
+      opacity: .7;
+      margin: 1rem 0 0;
+      line-height: 1.4;
+    }
+    #result { display: none; }
+    #result.ok, #result.err { display: block; }
+    #result-text {
+      margin: 0;
+      font-size: 1.4rem;
+      line-height: 1.3;
+    }
+    #result.err #result-text { color: #ff8a8a; }
+
+    /* Bigger still on phones held landscape / tablets */
+    @media (min-width: 540px) {
+      html, body { font-size: 24px; }
+      .nes-btn { flex: 0 1 auto; width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Frankenstartup</h1>
+      <p class="lead">Plak de URL van je startup. Vijf agents nemen het over.</p>
+    </header>
+
+    <section class="nes-container is-rounded">
+      <form id="f" autocomplete="off">
+        <label for="url">URL van je startup</label>
+        <input id="url" name="url" type="text" required placeholder="jouwstartup.nl" class="nes-input" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" />
+        <div class="actions">
+          <button id="submit-btn" type="submit" class="nes-btn is-primary">Stuur in</button>
+          <span id="status" aria-live="polite"></span>
+        </div>
+        <p class="rules">https:// mag, hoeft niet · geen NSFW · max 200 tekens</p>
+      </form>
+    </section>
+
+    <section id="result" class="nes-container is-rounded">
+      <p id="result-text"></p>
+    </section>
+  </main>
+
+  <script>
+    const f = document.getElementById("f");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const resultText = document.getElementById("result-text");
+    const urlEl = document.getElementById("url");
+    const submitBtn = document.getElementById("submit-btn");
+    const SUBMIT_LABEL = submitBtn.textContent;
+
+    const REASONS = {
+      too_long: "Te lang — max 200 tekens.",
+      invalid_url: "Geen geldige URL.",
+      blocked_hostname: "Deze host gaat 'm niet worden.",
+      duplicate: "Deze hebben we al gehad — kijk maar op het workboard.",
+      unsafe: "Foei! NSFW gaat 'm niet worden op het podium.",
+    };
+
+    // De NSFW-gate doet een Haiku-call → submit kan een paar seconden duren.
+    // Zonder visuele feedback denkt de gebruiker dat de pagina vastloopt en
+    // reload de hele boel. Disable knop + input voor de hele duur, swap de
+    // tekst naar 'Bezig…' en geef alles weer vrij in finally.
+    function setBusy(busy) {
+      submitBtn.disabled = busy;
+      urlEl.disabled = busy;
+      submitBtn.classList.toggle("is-disabled", busy);
+      submitBtn.textContent = busy ? "Bezig…" : SUBMIT_LABEL;
+      status.textContent = busy ? "⏳" : "";
+    }
+
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (submitBtn.disabled) return;   // dubbele submit blokkeren (Enter-spam)
+      const url = urlEl.value.trim();
+      if (!url) return;
+      // Reset alleen via classes — geen inline style. Een eerder gezette
+      // inline `display:none` zou later winnen van `#result.ok { display:block }`
+      // en de balloon onzichtbaar houden ondanks de juiste class.
+      result.classList.remove("ok", "err");
+      setBusy(true);
+      try {
+        const res = await fetch("/submit", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          // Eén submission per pagelaad: form blijft weg na success, zodat
+          // niemand per ongeluk (of expres) dezelfde URL nog een keer instuurt.
+          // Reload van de pagina is de bewuste actie om opnieuw te submitten.
+          resultText.textContent = "Dank! Scout gaat erop af.";
+          result.classList.add("ok");
+          // Hide de hele wrap-section, anders blijft het lege nes-container-kader staan.
+          f.parentElement.style.display = "none";
+          return;
+        }
+        // Afgewezen door de server: tonen waarom, en form weer vrijgeven zodat
+        // de gebruiker een typo kan corrigeren zonder reload.
+        resultText.textContent = REASONS[data.reason] ?? "Afgewezen.";
+        result.classList.add("err");
+        setBusy(false);
+        urlEl.focus();
+      } catch (err) {
+        // Netwerkfout: zelfde — laat de gebruiker opnieuw proberen.
+        resultText.textContent = "Server niet bereikbaar.";
+        result.classList.add("err");
+        setBusy(false);
+        urlEl.focus();
+      }
+    });
+  </script>
+</body>
+</html>

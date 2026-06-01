@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "required": [
+    "iteration",
+    "name",
+    "tagline",
+    "pitch",
+    "audience",
+    "product_lines",
+    "notable_features",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "iteration": { "type": "integer", "minimum": 0 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "tagline": { "type": "string", "maxLength": 120 },
+    "pitch": { "type": "string", "maxLength": 400 },
+    "audience": { "type": "string", "maxLength": 160 },
+    "product_lines": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string", "maxLength": 100 }
+    },
+    "notable_features": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string", "maxLength": 100 }
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

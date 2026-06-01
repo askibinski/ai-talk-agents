@@ -1,0 +1,662 @@
+@import "tailwindcss";
+@import "nes.css/css/nes.min.css";
+
+:root {
+  --background: #f7f4ea;
+  --foreground: #1d1d1d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-mono: var(--font-monogram), "Courier New", monospace;
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-monogram), "Courier New", monospace;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+/* NES.css ships with its own font assumption; force monogram everywhere */
+* {
+  font-family: inherit;
+}
+
+.workboard {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1.4fr);
+  grid-template-rows: 1fr auto;
+  gap: 1rem;
+  padding: 1rem;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+.workboard__left {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.workboard__right {
+  display: grid;
+  grid-template-rows: 1.6fr 1fr;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.workboard__footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.scroll-tail {
+  overflow-y: auto;
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+.scroll-tail::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-tail::-webkit-scrollbar-thumb {
+  background: #888;
+}
+
+.critic-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+/* legacy queue-pile (kept harmless; new Scout uses .check-list) */
+.queue-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 8em;
+  overflow-y: auto;
+}
+
+.agent-panel {
+  gap: 0;
+}
+
+.agent-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  padding: 0.25rem 0 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 3px dashed #c8c2ad;
+}
+
+.agent-panel-split {
+  display: flex;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.agent-panel-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  gap: 0.4rem;
+}
+
+.agent-panel-col-title {
+  margin: 0;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #6a6a6a;
+  font-weight: normal;
+}
+
+.check-list {
+  list-style: none;
+  padding: 0 2px 4px 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.check-list::-webkit-scrollbar {
+  width: 6px;
+}
+.check-list::-webkit-scrollbar-thumb {
+  background: #aaa;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.1em;
+  line-height: 1.3;
+  min-height: 2em;
+  padding: 0 0 4px;
+}
+
+.check-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #1d1d1d;
+}
+
+.check-row--done .check-text {
+  color: #4a4a4a;
+}
+
+.check-row--active .check-text {
+  color: #1d1d1d;
+  font-weight: 600;
+}
+
+.check-row--pending .check-text {
+  color: #7a7a6a;
+}
+
+.check-row--rejected .check-text {
+  color: #8b1a1a;
+  font-weight: 600;
+  text-decoration: line-through;
+  text-decoration-color: #d54a4a;
+}
+
+.check-row--clickable {
+  cursor: pointer;
+  border-radius: 2px;
+}
+.check-row--clickable:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.check-row--clickable:focus-visible {
+  outline: 2px solid #2a6df4;
+  outline-offset: 2px;
+}
+
+.log-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 4px solid #1d1d1d;
+  padding: 0;
+  width: min(640px, 92vw);
+  max-height: 80vh;
+  background: #fff;
+  color: #1d1d1d;
+}
+.log-modal::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.log-modal__inner {
+  padding: 1.25rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.log-modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6a6a6a;
+}
+.log-modal__agent {
+  font-weight: 700;
+  color: #1d1d1d;
+}
+.log-modal__line {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+.log-modal button {
+  align-self: flex-end;
+}
+
+.check-empty {
+  font-size: 0.95em;
+  opacity: 0.5;
+  padding: 0.2rem 0;
+}
+
+/* Pixel-art checkbox: chunky 4px border, no rounding, drop-shadow for depth */
+.pix-check {
+  flex: 0 0 auto;
+  width: 1.4em;
+  height: 1.4em;
+  border: 4px solid #212529;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05em;
+  line-height: 1;
+  color: #143a14;
+  font-weight: 900;
+  box-shadow: 3px 3px 0 #212529;
+  margin-right: 0.25rem;
+}
+
+.pix-check--off {
+  background: #fff;
+}
+
+.pix-check--on {
+  background: #92c44d;
+  color: #0a2b0a;
+  text-shadow: 1px 1px 0 #c8e3a3;
+}
+
+.pix-check--rejected {
+  background: #d54a4a;
+  color: #fff;
+  border-color: #5a1010;
+  text-shadow: 1px 1px 0 #5a1010;
+}
+
+.frank-preview {
+  /* keep overflow: visible so the NES.css title chip on top of the border
+     isn't clipped — scrolling lives on the inner div */
+}
+
+.frank-preview__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.frank-header h2 {
+  font-size: 2em;
+  margin: 0 0 0.25rem;
+  letter-spacing: 0.02em;
+}
+
+.frank-tagline {
+  margin: 0;
+  opacity: 0.75;
+  font-size: 1em;
+}
+
+.frank-section h3 {
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.4rem;
+  color: #c4c4c4;
+  font-weight: normal;
+}
+
+.frank-body {
+  margin: 0;
+  font-size: 1.15em;
+  line-height: 1.5;
+}
+
+.frank-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .frank-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.frank-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.frank-list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 1em;
+  line-height: 1.4;
+}
+
+.frank-list li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #92c44d;
+}
+
+.agent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85em;
+  flex-wrap: wrap;
+}
+
+.agent-meta {
+  opacity: 0.65;
+  font-size: 0.9em;
+}
+
+.agent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 2px 10px;
+  border: 3px solid #212529;
+  background: #fff;
+  font-size: 0.8em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-badge__dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.agent-badge--idle {
+  color: #555;
+}
+
+.agent-badge--idle .agent-badge__dot {
+  background: #b0b0b0;
+}
+
+.agent-badge--busy {
+  background: #fff7d6;
+  color: #5a4500;
+  border-color: #f1b400;
+  animation: agent-busy-pulse 1s ease-in-out infinite;
+}
+
+.agent-badge--busy .agent-badge__dot {
+  background: #f1b400;
+  box-shadow: 0 0 0 0 rgba(241, 180, 0, 0.6);
+  animation: agent-busy-dot 1s ease-in-out infinite;
+}
+
+@keyframes agent-busy-pulse {
+  0%, 100% { background: #fff7d6; }
+  50% { background: #fff0b0; }
+}
+
+@keyframes agent-busy-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(241, 180, 0, 0.7); }
+  50% { box-shadow: 0 0 0 6px rgba(241, 180, 0, 0); }
+}
+
+/* Make NES.css containers fill their grid cell properly.
+   Note: do NOT set overflow:hidden — the .title sits above the
+   container's border via negative margin and gets clipped otherwise. */
+.nes-container {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding-top: 1.5rem;
+}
+
+.nes-container > * {
+  min-height: 0;
+}
+
+.nes-container.with-title > .title {
+  flex: 0 0 auto;
+}
+
+.nes-balloon {
+  margin: 0 !important;
+}
+
+/* Pixel-art muppet sprites — keep the crispEdges look at any size */
+.muppet-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.agent-panel-head__id {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 0 0 auto;
+}
+
+.agent-panel-head__name {
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #3a3a3a;
+}
+
+.frank-header--with-sprite {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.frank-header__chef {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 0 0 auto;
+}
+
+.frank-header__chef-label {
+  font-size: 0.7em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c4c4c4;
+}
+
+.frank-header__chef .agent-badge {
+  font-size: 0.6em;
+  padding: 1px 6px;
+  border-width: 2px;
+  max-width: 9em;
+}
+
+.frank-header__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.critic-panel__body {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.critic-panel__body--reverse {
+  flex-direction: row-reverse;
+}
+
+.critic-panel__balloon {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Strip the NES.css speech-bubble tail — the avatar sits next to the box,
+   so a downward-pointing tail just adds noise. */
+.critic-panel__balloon.nes-balloon::before,
+.critic-panel__balloon.nes-balloon::after {
+  display: none !important;
+}
+
+.critic-panel__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+  padding-top: 0.4rem;
+  border-top: 2px dashed #c8c2ad;
+  font-size: 0.9em;
+}
+
+.critic-nav-btn {
+  background: #fff;
+  border: 3px solid #212529;
+  box-shadow: 2px 2px 0 #212529;
+  width: 1.8em;
+  height: 1.8em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9em;
+  color: #1d1d1d;
+  padding: 0;
+  line-height: 1;
+}
+
+.critic-nav-btn:hover:not(:disabled) {
+  background: #fff7d6;
+}
+
+.critic-nav-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #212529;
+}
+
+.critic-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 #999;
+  border-color: #999;
+}
+
+.critic-nav-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #6a6a6a;
+  letter-spacing: 0.05em;
+  min-width: 4em;
+  justify-content: center;
+}
+
+.critic-nav-live {
+  background: #92c44d;
+  border: 2px solid #0a2b0a;
+  color: #0a2b0a;
+  font-size: 0.85em;
+  padding: 0 0.5em;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.critic-nav-live:hover {
+  background: #b1da6d;
+}
+
+/* ───────── Endscreen takeover (/finale) ─────────
+   Donker, groot, podiumklaar. De workboard blijft cream/light;
+   deze pagina draait om aandacht naar de pitch.                */
+
+.finale-screen {
+  min-height: 100vh;
+  background: #0b0b14;
+  color: #f7f4ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8vh 6vw;
+}
+
+.finale-screen__inner {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 5vh;
+  align-items: center;
+}
+
+.finale-screen__title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  letter-spacing: 0.03em;
+  margin: 0;
+  text-align: center;
+  color: #f1b400;
+  text-shadow: 4px 4px 0 #1d1d1d;
+}
+
+.finale-screen__pitch {
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  line-height: 1.45;
+  max-width: 60ch;
+  text-align: center;
+  border: 4px solid #f7f4ea;
+  padding: 2em 2.5em;
+  background: #15151f;
+  box-shadow: 8px 8px 0 #1d1d1d;
+}
+
+.finale-screen__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1vh;
+}
+
+/* nes-btn sizing — overrides the small default for projector readability */
+.finale-screen__play,
+.finale-screen__back {
+  font-size: 1.4rem !important;
+  padding: 0.8em 1.4em !important;
+}
+
